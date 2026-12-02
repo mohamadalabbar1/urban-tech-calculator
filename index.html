@@ -39,6 +39,8 @@ button{font:inherit;cursor:pointer}
 .opts.n6{grid-template-columns:repeat(6,1fr)}
 .opts.n8{grid-template-columns:repeat(8,1fr)}
 .opts.n10{grid-template-columns:repeat(10,1fr)}
+.opts.n9{grid-template-columns:repeat(9,1fr)}
+.opts.n13{grid-template-columns:repeat(13,1fr)}
 .opt{min-height:44px;padding:4px 8px;border-radius:10px;border:1.5px solid var(--border);background:var(--btn);color:var(--text);font-size:15px;font-weight:700;line-height:1.25;word-break:normal;overflow-wrap:break-word}
 .opt .p{display:block;font-size:15px;font-weight:700}
 .opt.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -105,10 +107,12 @@ html[data-theme="dark"] .notice{background:#431407;color:#fdba74}
  .opts.n8{grid-template-columns:repeat(8,1fr)}
  .opts.n6{grid-template-columns:repeat(3,1fr)}
  .opts.n4{grid-template-columns:repeat(2,1fr)}
+ .opts.n9{grid-template-columns:repeat(3,1fr)}
+ .opts.n13{grid-template-columns:repeat(5,1fr)}
  .bar .bbefore{font-size:22px}.bar .bafter{font-size:34px}
  .ffinal .amt{font-size:50px}.frow.beforetax .amt{font-size:34px}
 }
-@media(max-width:560px){.opts.n8{grid-template-columns:repeat(4,1fr)}.opt.disc{min-height:64px}}
+@media(max-width:560px){.opts.n8{grid-template-columns:repeat(4,1fr)}.opts.n9{grid-template-columns:repeat(3,1fr)}.opts.n13{grid-template-columns:repeat(4,1fr)}.opt.disc{min-height:64px}}
 </style>
 </head>
 <body>
@@ -175,7 +179,7 @@ const SEED = {
 const SECTIONS = {
  laptop: [ {key:'screen',title:'Screen Size',n:4}, {key:'processor',title:'Processor',n:6}, {key:'gen',title:'CPU Gen',n:10}, {key:'ram',title:'RAM',n:8,subs:[['ram_ddr4','DDR4','ddr4'],['ram_ddr5','DDR5','ddr5']]}, {key:'storage',title:'Hard Drive',n:6,subs:[['ssd','SSD','ssd'],['hdd','HDD','hdd']]}, {key:'extras',title:'Extras',n:6,multi:true} ],
  desktop:[ {key:'type',title:'Type',n:6}, {key:'processor',title:'Processor',n:6}, {key:'gen',title:'CPU Gen',n:9}, {key:'ram',title:'RAM',n:8,subs:[['ram_ddr4','DDR4','ddr4'],['ram_ddr5','DDR5','ddr5']]}, {key:'storage',title:'Hard Drive',n:6,subs:[['ssd','SSD','ssd'],['hdd','HDD','hdd']]}, {key:'extras',title:'Extras',n:6,multi:true} ],
- monitor:[ {key:'size',title:'Size',n:8}, {key:'year',title:'Year',n:6}, {key:'extras',title:'Extras',n:6,multi:true} ]
+ monitor:[ {key:'size',title:'Size',n:13}, {key:'year',title:'Year',n:6}, {key:'extras',title:'Extras',n:6,multi:true} ]
 };
 const BASICS = { laptop:['Screen Size','Processor','CPU Gen','RAM','Hard Drive'], desktop:['Type','Processor','CPU Gen','RAM','Hard Drive'], monitor:['Size','Year'] };
 const BASIC_KEY = { laptop:{'Screen Size':'screen','Processor':'processor','CPU Gen':'gen','RAM':'ram','Hard Drive':'storage'}, desktop:{'Type':'type','Processor':'processor','CPU Gen':'gen','RAM':'ram','Hard Drive':'storage'}, monitor:{'Size':'size','Year':'year'} };
