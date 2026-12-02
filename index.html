@@ -39,8 +39,8 @@ button{font:inherit;cursor:pointer}
 .opts.n6{grid-template-columns:repeat(6,1fr)}
 .opts.n8{grid-template-columns:repeat(8,1fr)}
 .opts.n10{grid-template-columns:repeat(10,1fr)}
-.opt{min-height:44px;padding:4px 8px;border-radius:10px;border:1.5px solid var(--border);background:var(--btn);color:var(--text);font-size:14px;font-weight:700;line-height:1.25;word-break:normal;overflow-wrap:break-word}
-.opt .p{display:block;font-size:14px;font-weight:700}
+.opt{min-height:44px;padding:4px 8px;border-radius:10px;border:1.5px solid var(--border);background:var(--btn);color:var(--text);font-size:15px;font-weight:700;line-height:1.25;word-break:normal;overflow-wrap:break-word}
+.opt .p{display:block;font-size:15px;font-weight:700}
 .opt.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
 .opt:active{transform:scale(.96)}
 .opt.disc{min-height:60px;font-size:13px}
@@ -52,9 +52,17 @@ button{font:inherit;cursor:pointer}
 .sub-ddr5 .opt.sel{background:#0d9488;border-color:#0d9488}
 .sub-ssd .opt.sel{background:#4f46e5;border-color:#4f46e5}
 .sub-hdd .opt.sel{background:#d97706;border-color:#d97706}
+.sub-ddr4 .opt{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
+.sub-ddr5 .opt{background:#ccfbf1;border-color:#5eead4;color:#115e59}
+.sub-ssd .opt{background:#e0e7ff;border-color:#a5b4fc;color:#3730a3}
+.sub-hdd .opt{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+html[data-theme="dark"] .sub-ddr4 .opt{background:#1e3a8a;border-color:#3b82f6;color:#bfdbfe}
+html[data-theme="dark"] .sub-ddr5 .opt{background:#134e4a;border-color:#14b8a6;color:#99f6e4}
+html[data-theme="dark"] .sub-ssd .opt{background:#312e81;border-color:#6366f1;color:#c7d2fe}
+html[data-theme="dark"] .sub-hdd .opt{background:#451a03;border-color:#d97706;color:#fde68a}
 .chip{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:20px;color:#fff;vertical-align:middle;margin-left:6px}
 .chip.ddr4{background:#2563eb}.chip.ddr5{background:#0d9488}.chip.ssd{background:#4f46e5}.chip.hdd{background:#d97706}
-.warn{background:var(--amber-bg);color:var(--amber-text);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;margin-bottom:8px}
+.warn{background:var(--amber-bg);color:var(--amber-text);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;margin:8px 0 0}
 .price{background:var(--panel);border:1.5px solid var(--border);border-radius:14px;padding:12px;position:sticky;top:12px}
 .price h2{font-size:16px;text-transform:uppercase;margin-bottom:6px}
 .frow{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px}
@@ -295,10 +303,6 @@ function renderSections(){
     const picked=pickedLabels(tab,sec.key).join(' + ');
     return `<section class="sec"><div class="sec-head"><h2>${sec.title}</h2><span class="picked">${picked}</span></div>${body}</section>`;
   }).join('') + discountSection();
-  // missing basics
-  const missing=BASICS[tab].filter(name=>pickedLabels(tab,BASIC_KEY[tab][name]).length===0);
-  const warn=missing.length?`<div class="warn">Missing: ${missing.join(' • ')} — pick these to price this item.</div>`:'';
-  el.insertAdjacentHTML('afterbegin',warn);
   el.querySelectorAll('.opt:not(.disc)').forEach(b=>b.onclick=()=>{
     const t=b.dataset.t,s=b.dataset.s,l=b.dataset.l;
     const multi = s==='extras';
@@ -328,6 +332,7 @@ function discountSection(){
 }
 function renderPrice(){
   const r=calc(tab);
+  const missing=BASICS[tab].filter(name=>pickedLabels(tab,BASIC_KEY[tab][name]).length===0);
   document.getElementById('pricePanel').innerHTML=`
     <h2>Final Price — ${tab[0].toUpperCase()+tab.slice(1)}</h2>
     <div class="frow"><span>Price before discount</span><span class="amt">${money(r.base)}</span></div>
@@ -335,6 +340,7 @@ function renderPrice(){
     <div class="frow beforetax"><span class="lbl">Price before tax</span><span class="amt">${money(r.beforeTax)}</span></div>
     <div class="frow"><span>Tax 7.5%</span><span class="amt">${money(r.tax)}</span></div>
     <div class="ffinal"><div class="lbl">Final Price — after tax</div><div class="amt">${money(r.afterTax)}</div></div>
+    ${missing.length?`<div class="warn">Warning — missing basics: ${missing.join(' • ')} — pick these to price this item.</div>`:''}
     <button class="reset" type="button" onclick="resetTab()">Reset</button>`;
   document.getElementById('bar').innerHTML=`
     <span class="bitem">Before tax <span class="bbefore">${money(r.beforeTax)}</span></span>
