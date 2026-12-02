@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>URBAN TECH AND REPAIR — Price Calculator</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root{--bg:#e8eff8;--panel:#ffffff;--text:#1a202c;--muted:#5b6b7c;--border:#c7d8ec;--btn:#edf3fb;--blue:#0b5fa5;--lime:#84cc16;--green:#16a34a;--red:#dc2626;--amber-bg:#fef3c7;--amber-text:#92400e}
+html[data-theme="dark"]{--bg:#0f172a;--panel:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--border:#334155;--btn:#1e3a5f;--blue:#38bdf8;--amber-bg:#451a03;--amber-text:#fbbf24}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{display:flex;align-items:center;gap:14px;padding:14px 20px;background:var(--panel);border-bottom:2px solid var(--border);flex-wrap:wrap}
+.logo{width:64px;height:64px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto;border:1px solid var(--border)}
+.logo img{width:100%;height:100%;object-fit:contain}
+.logo .fallback{font-weight:900;font-size:11px;text-align:center;line-height:1.2;color:#0f2a4a}
+.logo .fallback span{color:#84cc16}
+h1{font-size:22px;line-height:1.15}
+h1 small{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.headbtns{margin-left:auto;display:flex;gap:8px}
+button{font:inherit;cursor:pointer}
+.hbtn{padding:9px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--btn);color:var(--text);font-weight:700}
+.hbtn.admin{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tabs{display:flex;gap:8px;padding:14px 20px 0}
+.tab{flex:1;max-width:220px;padding:13px;border-radius:12px 12px 0 0;border:1.5px solid var(--border);border-bottom:none;background:var(--btn);font-size:17px;font-weight:800;color:var(--text)}
+.tab.active{background:var(--panel);color:var(--blue);border-top:3px solid var(--blue)}
+.wrap{width:98vw;max-width:1760px;margin:0 auto;padding:0 10px 130px}
+.main{display:grid;grid-template-columns:1fr 372px;gap:14px;align-items:start}
+.sections{display:flex;flex-direction:column;gap:12px}
+.sec{background:var(--panel);border:1.5px solid var(--border);border-radius:14px;padding:14px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sec-head h2{font-size:17px;letter-spacing:.4px;text-transform:uppercase}
+.picked{margin-left:auto;font-size:14.5px;font-weight:700;color:var(--muted);text-align:right}
+.sub{font-size:13.5px;font-weight:800;color:var(--muted);margin:12px 0 6px;text-transform:uppercase}
+.opts{display:grid;gap:8px}
+.opts.n4{grid-template-columns:repeat(4,1fr)}
+.opts.n5{grid-template-columns:repeat(5,1fr)}
+.opts.n6{grid-template-columns:repeat(6,1fr)}
+.opts.n8{grid-template-columns:repeat(8,1fr)}
+.opts.n10{grid-template-columns:repeat(10,1fr)}
+.opt{min-height:52px;padding:6px 8px;border-radius:10px;border:1.5px solid var(--border);background:var(--btn);color:var(--text);font-size:15px;font-weight:700;line-height:1.25;word-break:normal;overflow-wrap:break-word}
+.opt .p{display:block;font-size:15px;font-weight:700}
+.opt.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+.opt:active{transform:scale(.96)}
+.opt.disc{min-height:72px;font-size:13px}
+.opt.disc .ln{display:block}
+.opt.disc .pct{color:var(--red);font-weight:800}
+.opt.disc.sel{background:#fee2e2;color:#7f1d1d;border-color:#fca5a5}
+.opt.disc.sel .pct{color:var(--red)}
+.sub-ddr4 .opt.sel{background:#2563eb;border-color:#2563eb}
+.sub-ddr5 .opt.sel{background:#0d9488;border-color:#0d9488}
+.sub-ssd .opt.sel{background:#4f46e5;border-color:#4f46e5}
+.sub-hdd .opt.sel{background:#d97706;border-color:#d97706}
+.chip{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:20px;color:#fff;vertical-align:middle;margin-left:6px}
+.chip.ddr4{background:#2563eb}.chip.ddr5{background:#0d9488}.chip.ssd{background:#4f46e5}.chip.hdd{background:#d97706}
+.warn{background:var(--amber-bg);color:var(--amber-text);border-radius:10px;padding:10px 12px;font-weight:700;font-size:14px;margin-bottom:12px}
+.price{background:var(--panel);border:1.5px solid var(--border);border-radius:14px;padding:16px;position:sticky;top:12px}
+.price h2{font-size:17px;text-transform:uppercase;margin-bottom:10px}
+.frow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
+.frow .amt{font-weight:700}
+.frow.disc .amt{font-size:16.5px;font-weight:800;color:var(--red)}
+.frow.beforetax{border:2px solid #60a5fa;background:#eff6ff;border-radius:10px;padding:10px;margin:8px 0}
+html[data-theme="dark"] .frow.beforetax{background:#0c2d4d}
+.frow.beforetax .lbl{font-weight:800;color:#2563eb}
+.frow.beforetax .amt{font-size:40px;font-weight:800;color:#2563eb}
+.ffinal{border:2px solid var(--lime);background:#f7fee7;border-radius:10px;padding:12px;margin:8px 0;text-align:center}
+html[data-theme="dark"] .ffinal{background:#1a2e05}
+.ffinal .lbl{font-weight:800;color:var(--green)}
+.ffinal .amt{font-size:58px;font-weight:800;color:var(--green);line-height:1.05}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:2px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;z-index:50}
+.bar .bitem{font-weight:800}
+.bar .bbefore{color:#2563eb;font-size:27px}
+.bar .bafter{color:var(--green);font-size:48px}
+.bar .bsep{color:var(--muted);font-weight:700}
+.bar .reset{margin-left:auto;padding:12px 22px;border-radius:10px;border:1.5px solid var(--border);background:var(--btn);font-weight:800}
+.price .reset{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--border);background:var(--btn);font-weight:800;margin-top:8px}
+.notice{background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;border-radius:10px;padding:10px 12px;font-weight:700;font-size:13.5px;margin:12px 20px 0}
+html[data-theme="dark"] .notice{background:#431407;color:#fdba74}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;padding:30px 12px;z-index:100;overflow:auto}
+.modal.open{display:flex}
+.mbox{background:var(--panel);color:var(--text);border-radius:14px;padding:18px;width:100%;max-width:760px}
+.mbox h3{font-size:18px;margin-bottom:10px}
+.mbox input,.mbox select{width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;margin:4px 0 10px}
+.mbox .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.mbox table{width:100%;border-collapse:collapse;font-size:13.5px}
+.mbox td,.mbox th{border-bottom:1px solid var(--border);padding:6px 4px;text-align:left}
+.mbox td input{margin:0;padding:6px}
+.btn{padding:10px 16px;border-radius:10px;border:1.5px solid var(--border);background:var(--btn);font-weight:800}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.danger{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+@media(max-width:900px){
+ .main{grid-template-columns:1fr}
+ .price{position:static}
+ .opts.n10{grid-template-columns:repeat(5,1fr)}
+ .opts.n8{grid-template-columns:repeat(8,1fr)}
+ .opts.n6{grid-template-columns:repeat(3,1fr)}
+ .opts.n4{grid-template-columns:repeat(2,1fr)}
+ .bar .bbefore{font-size:22px}.bar .bafter{font-size:34px}
+ .ffinal .amt{font-size:50px}.frow.beforetax .amt{font-size:34px}
+}
+@media(max-width:560px){.opts.n8{grid-template-columns:repeat(4,1fr)}.opt.disc{min-height:64px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="logo.png" alt="URBAN TECH AND REPAIR" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\'fallback\'>URBAN<br><span>TECH &amp; REPAIR</span></div>'"></div>
+  <h1>URBAN TECH AND REPAIR <small>Price Calculator — Laptop • Desktop • Monitor</small></h1>
+  <div class="headbtns">
+    <button class="hbtn" id="themeBtn" type="button">🌙 Dark</button>
+    <button class="hbtn admin" id="adminBtn" type="button">Admin</button>
+  </div>
+</header>
+<div id="sbNotice" class="notice" style="display:none"></div>
+<div class="tabs" id="tabs"></div>
+<div class="wrap"><div class="main">
+  <div class="sections" id="sections"></div>
+  <aside class="price" id="pricePanel"></aside>
+</div></div>
+<div class="bar" id="bar"></div>
+
+<div class="modal" id="adminModal"><div class="mbox" id="adminBox"></div></div>
+
+<script>
+"use strict";
+/* ---------- SEED DATA (exact prices — used if Supabase is not configured yet) ---------- */
+const TAX_RATE = 0.075;
+const SEED = {
+ options: [
+  // Laptop
+  {tab:'laptop',section:'screen',label:'Under 14"',price:20},{tab:'laptop',section:'screen',label:'14"-14.9"',price:30},{tab:'laptop',section:'screen',label:'15"-15.9"',price:50},{tab:'laptop',section:'screen',label:'16" And Up',price:70},
+  {tab:'laptop',section:'processor',label:'C2D/Pentium',price:-20},{tab:'laptop',section:'processor',label:'Celeron',price:-20},{tab:'laptop',section:'processor',label:'i3/Ryzen 3',price:10},{tab:'laptop',section:'processor',label:'i5/Ryzen 5',price:40},{tab:'laptop',section:'processor',label:'i7/Ryzen 7',price:70},{tab:'laptop',section:'processor',label:'i9/Ryzen 9',price:120},
+  {tab:'laptop',section:'gen',label:'5th',price:0},{tab:'laptop',section:'gen',label:'6th',price:5},{tab:'laptop',section:'gen',label:'7th',price:10},{tab:'laptop',section:'gen',label:'8th',price:30},{tab:'laptop',section:'gen',label:'9th',price:40},{tab:'laptop',section:'gen',label:'10th',price:80},{tab:'laptop',section:'gen',label:'11th',price:150},{tab:'laptop',section:'gen',label:'12th',price:210},{tab:'laptop',section:'gen',label:'13th',price:300},{tab:'laptop',section:'gen',label:'14th',price:400},
+  {tab:'laptop',section:'ram_ddr4',label:'2GB',price:0},{tab:'laptop',section:'ram_ddr4',label:'4GB',price:5},{tab:'laptop',section:'ram_ddr4',label:'8GB',price:15},{tab:'laptop',section:'ram_ddr4',label:'12GB',price:30},{tab:'laptop',section:'ram_ddr4',label:'16GB',price:50},{tab:'laptop',section:'ram_ddr4',label:'24GB',price:75},{tab:'laptop',section:'ram_ddr4',label:'32GB',price:100},{tab:'laptop',section:'ram_ddr4',label:'64GB',price:150},
+  {tab:'laptop',section:'ram_ddr5',label:'2GB',price:20},{tab:'laptop',section:'ram_ddr5',label:'4GB',price:35},{tab:'laptop',section:'ram_ddr5',label:'8GB',price:80},{tab:'laptop',section:'ram_ddr5',label:'12GB',price:115},{tab:'laptop',section:'ram_ddr5',label:'16GB',price:150},{tab:'laptop',section:'ram_ddr5',label:'24GB',price:300},{tab:'laptop',section:'ram_ddr5',label:'32GB',price:450},{tab:'laptop',section:'ram_ddr5',label:'64GB',price:800},
+  {tab:'laptop',section:'ssd',label:'128GB',price:20},{tab:'laptop',section:'ssd',label:'256GB',price:40},{tab:'laptop',section:'ssd',label:'512GB',price:60},{tab:'laptop',section:'ssd',label:'1TB',price:150},{tab:'laptop',section:'ssd',label:'2TB',price:270},{tab:'laptop',section:'ssd',label:'4TB',price:400},
+  {tab:'laptop',section:'hdd',label:'128GB',price:5},{tab:'laptop',section:'hdd',label:'256GB',price:10},{tab:'laptop',section:'hdd',label:'512GB',price:15},{tab:'laptop',section:'hdd',label:'1TB',price:30},{tab:'laptop',section:'hdd',label:'2TB',price:45},{tab:'laptop',section:'hdd',label:'4TB',price:70},
+  {tab:'laptop',section:'extras',label:'Dedicated Graphics',price:30},{tab:'laptop',section:'extras',label:'2-in-1',price:30},{tab:'laptop',section:'extras',label:'Toughbook',price:30},{tab:'laptop',section:'extras',label:'4K screen',price:40},{tab:'laptop',section:'extras',label:'Touchscreen',price:40},{tab:'laptop',section:'extras',label:'Gaming GPU',price:100},
+  // Desktop
+  {tab:'desktop',section:'type',label:'Mid-Tower',price:5},{tab:'desktop',section:'type',label:'SFF',price:10},{tab:'desktop',section:'type',label:'USFF',price:15},{tab:'desktop',section:'type',label:'AIO 20"',price:30},{tab:'desktop',section:'type',label:'AIO 24"',price:50},{tab:'desktop',section:'type',label:'AIO 27"',price:70},
+  {tab:'desktop',section:'processor',label:'C2D/Pentium/A4',price:-10},{tab:'desktop',section:'processor',label:'i3/A6/A8',price:5},{tab:'desktop',section:'processor',label:'i5/A10',price:40},{tab:'desktop',section:'processor',label:'i7',price:80},{tab:'desktop',section:'processor',label:'i9',price:150},
+  {tab:'desktop',section:'gen',label:'6th',price:0},{tab:'desktop',section:'gen',label:'7th',price:5},{tab:'desktop',section:'gen',label:'8th',price:15},{tab:'desktop',section:'gen',label:'9th',price:25},{tab:'desktop',section:'gen',label:'10th',price:40},{tab:'desktop',section:'gen',label:'11th',price:70},{tab:'desktop',section:'gen',label:'12th',price:170},{tab:'desktop',section:'gen',label:'13th',price:280},{tab:'desktop',section:'gen',label:'14th',price:350},
+  {tab:'desktop',section:'ram_ddr4',label:'2GB',price:-15},{tab:'desktop',section:'ram_ddr4',label:'4GB',price:10},{tab:'desktop',section:'ram_ddr4',label:'8GB',price:30},{tab:'desktop',section:'ram_ddr4',label:'12GB',price:40},{tab:'desktop',section:'ram_ddr4',label:'16GB',price:55},{tab:'desktop',section:'ram_ddr4',label:'24GB',price:70},{tab:'desktop',section:'ram_ddr4',label:'32GB',price:90},{tab:'desktop',section:'ram_ddr4',label:'64GB',price:150},{tab:'desktop',section:'ram_ddr4',label:'128GB',price:250},
+  {tab:'desktop',section:'ram_ddr5',label:'2GB',price:25},{tab:'desktop',section:'ram_ddr5',label:'4GB',price:50},{tab:'desktop',section:'ram_ddr5',label:'8GB',price:90},{tab:'desktop',section:'ram_ddr5',label:'12GB',price:125},{tab:'desktop',section:'ram_ddr5',label:'16GB',price:160},{tab:'desktop',section:'ram_ddr5',label:'24GB',price:230},{tab:'desktop',section:'ram_ddr5',label:'32GB',price:300},{tab:'desktop',section:'ram_ddr5',label:'64GB',price:700},{tab:'desktop',section:'ram_ddr5',label:'128GB',price:1300},
+  {tab:'desktop',section:'ssd',label:'128GB',price:15},{tab:'desktop',section:'ssd',label:'256GB',price:35},{tab:'desktop',section:'ssd',label:'512GB',price:55},{tab:'desktop',section:'ssd',label:'1TB',price:90},{tab:'desktop',section:'ssd',label:'2TB',price:150},
+  {tab:'desktop',section:'hdd',label:'128GB',price:5},{tab:'desktop',section:'hdd',label:'256GB',price:10},{tab:'desktop',section:'hdd',label:'500GB',price:15},{tab:'desktop',section:'hdd',label:'1TB',price:30},{tab:'desktop',section:'hdd',label:'4TB',price:60},
+  {tab:'desktop',section:'extras',label:'On-Board Wifi',price:20},{tab:'desktop',section:'extras',label:'Dedicated Graphics',price:30},{tab:'desktop',section:'extras',label:'Touchscreen',price:30},
+  // Monitor
+  {tab:'monitor',section:'size',label:'20"',price:30},{tab:'monitor',section:'size',label:'21"',price:35},{tab:'monitor',section:'size',label:'22"',price:40},{tab:'monitor',section:'size',label:'23"',price:45},{tab:'monitor',section:'size',label:'24"',price:50},{tab:'monitor',section:'size',label:'25"',price:55},{tab:'monitor',section:'size',label:'27"',price:70},{tab:'monitor',section:'size',label:'28"',price:90},{tab:'monitor',section:'size',label:'30"',price:120},{tab:'monitor',section:'size',label:'32"',price:140},{tab:'monitor',section:'size',label:'34"',price:180},{tab:'monitor',section:'size',label:'35"',price:200},{tab:'monitor',section:'size',label:'36"',price:240},
+  {tab:'monitor',section:'year',label:'2022 or older',price:0},{tab:'monitor',section:'year',label:'2023',price:20},{tab:'monitor',section:'year',label:'2024',price:40},{tab:'monitor',section:'year',label:'2025',price:60},{tab:'monitor',section:'year',label:'2026',price:80},{tab:'monitor',section:'year',label:'2027',price:100},
+  {tab:'monitor',section:'extras',label:'USB C',price:5},{tab:'monitor',section:'extras',label:'Curved',price:40},{tab:'monitor',section:'extras',label:'4k Resolution',price:70},{tab:'monitor',section:'extras',label:'Borderless',price:20},{tab:'monitor',section:'extras',label:'Speakers',price:10},{tab:'monitor',section:'extras',label:'Webcam',price:20},{tab:'monitor',section:'extras',label:'Touchscreen',price:60}
+ ],
+ discounts: [
+  {id:'no_webcam',label:'No Webcam',kind:'fixed',value:-10},
+  {id:'mgr10',label:'Manager Discount',kind:'percent',value:10},
+  {id:'mgr15',label:'Manager Discount',kind:'percent',value:15},
+  {id:'mixed4',label:'Mixed Lot of 4',kind:'percent',value:20},
+  {id:'partner25',label:'Partner Discount',kind:'percent',value:25},
+  {id:'gradec',label:'Grade C',kind:'percent',value:30},
+  {id:'bulk40',label:'Wholesale Bulk',kind:'percent',value:40},
+  {id:'emp70',label:'Employee Discount',kind:'percent',value:70}
+ ],
+ admin_password: '32246'
+};
+const SECTIONS = {
+ laptop: [ {key:'screen',title:'Screen Size',n:4}, {key:'processor',title:'Processor',n:6}, {key:'gen',title:'CPU Gen',n:10}, {key:'ram',title:'RAM',n:8,subs:[['ram_ddr4','DDR4','ddr4'],['ram_ddr5','DDR5','ddr5']]}, {key:'storage',title:'Hard Drive',n:6,subs:[['ssd','SSD','ssd'],['hdd','HDD','hdd']]}, {key:'extras',title:'Extras',n:6,multi:true} ],
+ desktop:[ {key:'type',title:'Type',n:6}, {key:'processor',title:'Processor',n:6}, {key:'gen',title:'CPU Gen',n:9}, {key:'ram',title:'RAM',n:8,subs:[['ram_ddr4','DDR4','ddr4'],['ram_ddr5','DDR5','ddr5']]}, {key:'storage',title:'Hard Drive',n:6,subs:[['ssd','SSD','ssd'],['hdd','HDD','hdd']]}, {key:'extras',title:'Extras',n:6,multi:true} ],
+ monitor:[ {key:'size',title:'Size',n:8}, {key:'year',title:'Year',n:6}, {key:'extras',title:'Extras',n:6,multi:true} ]
+};
+const BASICS = { laptop:['Screen Size','Processor','CPU Gen','RAM','Hard Drive'], desktop:['Type','Processor','CPU Gen','RAM','Hard Drive'], monitor:['Size','Year'] };
+const BASIC_KEY = { laptop:{'Screen Size':'screen','Processor':'processor','CPU Gen':'gen','RAM':'ram','Hard Drive':'storage'}, desktop:{'Type':'type','Processor':'processor','CPU Gen':'gen','RAM':'ram','Hard Drive':'storage'}, monitor:{'Size':'size','Year':'year'} };
+</script>
+<script>
+"use strict";
+/* ---------- state ---------- */
+let DATA = JSON.parse(JSON.stringify(SEED));
+let sb = null, sbReady = false, adminAuthed = false;
+let tab = 'laptop';
+const sel = { laptop:{}, desktop:{}, monitor:{} }; // sectionKey -> label (single) or Set (multi)
+const discSel = { laptop:new Set(), desktop:new Set(), monitor:new Set() };
+const cfg = (window.URBAN_CONFIG||{});
+const money = n => '$' + (Math.round(n*100)/100).toFixed(2);
+const money0 = n => (n<0?'-$':'$') + Math.abs(n).toFixed(0);
+function fmtPrice(p){ return p<0 ? '-$'+Math.abs(p) : (p===0?'$0':'$'+p); }
+
+/* ---------- Supabase ---------- */
+async function initSupabase(){
+  const url=(cfg.SUPABASE_URL||'').trim(), key=(cfg.SUPABASE_ANON_KEY||'').trim();
+  const notice=document.getElementById('sbNotice');
+  if(!url || !key || url.includes('YOUR-PROJECT') || key.includes('YOUR-ANON')){
+    notice.style.display='block';
+    notice.textContent='Not connected to Supabase yet — using the built-in prices. Admin changes are saved in this browser only until Supabase is connected (see DEPLOY.md).';
+    const local=localStorage.getItem('urban_local_data');
+    if(local){ try{ const d=JSON.parse(local); if(d.options) DATA=d; }catch(e){} }
+    return;
+  }
+  try{
+    sb = window.supabase.createClient(url,key);
+    const {data:opts,error:e1}=await sb.from('price_options').select('*').order('sort_order');
+    if(e1) throw e1;
+    const {data:discs,error:e2}=await sb.from('discounts').select('*').order('sort_order');
+    if(e2) throw e2;
+    const {data:sets}=await sb.from('settings').select('*');
+    if(opts && opts.length) DATA.options = opts.map(o=>({id:o.id,tab:o.tab,section:o.section,label:o.label,price:Number(o.price)}));
+    if(discs && discs.length) DATA.discounts = discs.map(d=>({id:d.id,label:d.label,kind:d.kind,value:Number(d.value)}));
+    if(sets){ const pw=sets.find(s=>s.key==='admin_password'); if(pw) DATA.admin_password=pw.value; }
+    sbReady=true;
+    notice.style.display='none';
+    // live updates: refresh prices when anyone edits them
+    sb.channel('price-changes')
+      .on('postgres_changes',{event:'*',schema:'public',table:'price_options'},()=>location.reload())
+      .on('postgres_changes',{event:'*',schema:'public',table:'discounts'},()=>location.reload())
+      .subscribe();
+  }catch(err){
+    notice.style.display='block';
+    notice.textContent='Supabase connection failed ('+err.message+') — using built-in prices. Check the URL/key in config.js.';
+  }
+}
+async function saveData(){
+  if(sbReady){
+    // replace all options/discounts with current DATA (simple, reliable for a small catalog)
+    await sb.from('price_options').delete().neq('id','');
+    await sb.from('discounts').delete().neq('id','');
+    const opts=DATA.options.map((o,i)=>({id:o.id||(o.tab+'_'+o.section+'_'+o.label.replace(/[^A-Za-z0-9]/g,'_')),tab:o.tab,section:o.section,label:o.label,price:o.price,sort_order:i}));
+    const discs=DATA.discounts.map((d,i)=>({id:d.id, label:d.label, kind:d.kind, value:d.value, sort_order:i}));
+    const {error}=await sb.from('price_options').insert(opts);
+    if(error){ alert('Save failed: '+error.message); return false; }
+    const {error:e2}=await sb.from('discounts').insert(discs);
+    if(e2){ alert('Save failed: '+e2.message); return false; }
+    return true;
+  }
+  localStorage.setItem('urban_local_data', JSON.stringify(DATA));
+  return true;
+}
+async function savePassword(newPw){
+  DATA.admin_password=newPw;
+  if(sbReady){ const {error}=await sb.from('settings').upsert({key:'admin_password',value:newPw}); if(error){ alert('Password save failed: '+error.message); return false; } }
+  localStorage.setItem('urban_local_data', JSON.stringify(DATA));
+  return true;
+}
+
+/* ---------- pricing ---------- */
+function optsFor(t,section){ return DATA.options.filter(o=>o.tab===t&&o.section===section); }
+function pickedLabels(t,key){
+  if(key==='ram') return [...(sel[t].ram_ddr4?[sel[t].ram_ddr4]:[]),...(sel[t].ram_ddr5?[sel[t].ram_ddr5]:[])];
+  if(key==='storage') return [...(sel[t].ssd?[sel[t].ssd]:[]),...(sel[t].hdd?[sel[t].hdd]:[])];
+  const v=sel[t][key]; return v ? (v instanceof Set?[...v]:[v]) : [];
+}
+function calc(t){
+  let base=0; const lines=[];
+  for(const sec of SECTIONS[t]){
+    for(const lab of pickedLabels(t,sec.key)){
+      const secKey = sec.key==='ram' ? (sel[t].ram_ddr4===lab?'ram_ddr4':'ram_ddr5') : sec.key==='storage' ? (sel[t].ssd===lab?'ssd':'hdd') : sec.key;
+      const o=optsFor(t,secKey).find(x=>x.label===lab);
+      if(o){ base+=o.price; lines.push([lab,o.price]); }
+    }
+  }
+  let running=base; const steps=[];
+  if(discSel[t].has('no_webcam')){ running=Math.max(0,running-10); steps.push(['No Webcam -$10',-10]); }
+  for(const d of DATA.discounts){
+    if(d.kind!=='percent' || !discSel[t].has(d.id)) continue;
+    const cut=running*d.value/100; running=Math.max(0,running-cut);
+    steps.push([d.label+' -'+d.value+'%',-cut]);
+  }
+  const beforeTax=running, tax=beforeTax*TAX_RATE, afterTax=beforeTax+tax;
+  return {base,steps,beforeTax,tax,afterTax};
+}
+
+/* ---------- render ---------- */
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=['laptop','desktop','monitor'].map(t=>
+    `<button type="button" class="tab${t===tab?' active':''}" data-t="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderAll();});
+}
+function optBtn(t,section,o,extraCls){
+  const key=section;
+  const isSel = (key==='extras') ? (sel[t][key] instanceof Set && sel[t][key].has(o.label))
+    : (key==='ram_ddr4'||key==='ram_ddr5') ? sel[t][key]===o.label
+    : (key==='ssd'||key==='hdd') ? sel[t][key]===o.label
+    : sel[t][key]===o.label;
+  return `<button type="button" class="opt${extraCls?' '+extraCls:''}${isSel?' sel':''}" data-t="${t}" data-s="${section}" data-l="${o.label.replace(/"/g,'&quot;')}">${o.label}<span class="p">${fmtPrice(o.price)}</span></button>`;
+}
+function renderSections(){
+  const el=document.getElementById('sections');
+  el.innerHTML=SECTIONS[tab].map(sec=>{
+    let body='';
+    if(sec.subs){
+      body=sec.subs.map(([skey,slabel,cls])=>{
+        const list=optsFor(tab,skey);
+        return `<div class="sub sub-${cls}">${slabel}<span class="chip ${cls}">${slabel}</span></div><div class="opts n${sec.n} sub-${cls}">${list.map(o=>optBtn(tab,skey,o)).join('')}</div>`;
+      }).join('');
+    }else{
+      body=`<div class="opts n${sec.n}">${optsFor(tab,sec.key).map(o=>optBtn(tab,sec.key,o)).join('')}</div>`;
+    }
+    const picked=pickedLabels(tab,sec.key).join(' + ');
+    return `<section class="sec"><div class="sec-head"><h2>${sec.title}</h2><span class="picked">${picked}</span></div>${body}</section>`;
+  }).join('') + discountSection();
+  // missing basics
+  const missing=BASICS[tab].filter(name=>pickedLabels(tab,BASIC_KEY[tab][name]).length===0);
+  const warn=missing.length?`<div class="warn">Missing: ${missing.join(' • ')} — pick these to price this item.</div>`:'';
+  el.insertAdjacentHTML('afterbegin',warn);
+  el.querySelectorAll('.opt:not(.disc)').forEach(b=>b.onclick=()=>{
+    const t=b.dataset.t,s=b.dataset.s,l=b.dataset.l;
+    const multi = s==='extras';
+    const group = (s==='ram_ddr4'||s==='ram_ddr5')?'ram':(s==='ssd'||s==='hdd')?'storage':s;
+    if(multi){ if(!sel[t][s]) sel[t][s]=new Set(); sel[t][s].has(l)?sel[t][s].delete(l):sel[t][s].add(l); }
+    else if(group==='ram'){ const other=s==='ram_ddr4'?'ram_ddr5':'ram_ddr4'; delete sel[t][other]; sel[t][s]= sel[t][s]===l?undefined:l; }
+    else if(group==='storage'){ const other=s==='ssd'?'hdd':'ssd'; delete sel[t][other]; sel[t][s]= sel[t][s]===l?undefined:l; }
+    else { sel[t][s]= sel[t][s]===l?undefined:l; }
+    renderAll();
+  });
+  el.querySelectorAll('.opt.disc').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.l;
+    discSel[tab].has(id)?discSel[tab].delete(id):discSel[tab].add(id);
+    renderAll();
+  });
+}
+function discountSection(){
+  const btns=DATA.discounts.map(d=>{
+    const w=d.label.split(' ');
+    const l1=w[0], l2=w.slice(1).join(' ')||'';
+    const tag=d.kind==='fixed' ? '-$10' : '-'+d.value+'%';
+    const selCls=discSel[tab].has(d.id)?' sel':'';
+    return `<button type="button" class="opt disc${selCls}" data-l="${d.id}" aria-label="${d.label} ${tag}"><span class="ln">${l1}</span><span class="ln">${l2}</span><span class="ln pct">${tag}</span></button>`;
+  }).join('');
+  const picked=DATA.discounts.filter(d=>discSel[tab].has(d.id)).map(d=>d.label+(d.kind==='fixed'?' -$10':' -'+d.value+'%')).join(' + ');
+  return `<section class="sec"><div class="sec-head"><h2>Discount</h2><span class="picked">${picked}</span></div><div class="opts n8">${btns}</div></section>`;
+}
+function renderPrice(){
+  const r=calc(tab);
+  document.getElementById('pricePanel').innerHTML=`
+    <h2>Final Price — ${tab[0].toUpperCase()+tab.slice(1)}</h2>
+    <div class="frow"><span>Price before discount</span><span class="amt">${money(r.base)}</span></div>
+    ${r.steps.map(s=>`<div class="frow disc"><span>${s[0]}</span><span class="amt">-${money(Math.abs(s[1]))}</span></div>`).join('')}
+    <div class="frow beforetax"><span class="lbl">Price before tax</span><span class="amt">${money(r.beforeTax)}</span></div>
+    <div class="frow"><span>Tax 7.5%</span><span class="amt">${money(r.tax)}</span></div>
+    <div class="ffinal"><div class="lbl">Final Price — after tax</div><div class="amt">${money(r.afterTax)}</div></div>
+    <button class="reset" type="button" onclick="resetTab()">Reset</button>`;
+  document.getElementById('bar').innerHTML=`
+    <span class="bitem">Before tax <span class="bbefore">${money(r.beforeTax)}</span></span>
+    <span class="bsep">+ Tax 7.5% &rarr;</span>
+    <span class="bitem">After tax <span class="bafter">${money(r.afterTax)}</span></span>
+    <button class="reset" type="button" onclick="resetTab()">Reset</button>`;
+}
+function resetTab(){ sel[tab]={}; discSel[tab].clear(); renderAll(); }
+function renderAll(){ renderTabs(); renderSections(); renderPrice(); }
+
+/* ---------- theme ---------- */
+function applyTheme(){
+  const saved=localStorage.getItem('urban-tech-theme');
+  const theme=saved || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  document.documentElement.dataset.theme=theme;
+  document.getElementById('themeBtn').textContent=theme==='dark'?'☀️ Light':'🌙 Dark';
+}
+document.getElementById('themeBtn').onclick=()=>{
+  const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  localStorage.setItem('urban-tech-theme',next); applyTheme();
+};
+
+/* ---------- admin ---------- */
+document.getElementById('adminBtn').onclick=()=>openAdmin(false);
+function openAdmin(loggedIn){
+  const box=document.getElementById('adminBox');
+  const modal=document.getElementById('adminModal');
+  if(!loggedIn && !adminAuthed){
+    box.innerHTML=`<h3>Admin login</h3><p>Enter the admin password to update prices. Changes appear to everyone.</p>
+      <input type="password" id="pwIn" placeholder="Password" autocomplete="current-password">
+      <div id="pwErr" style="color:#dc2626;font-weight:700"></div>
+      <button class="btn primary" type="button" id="pwGo">Log in</button>
+      <button class="btn" type="button" onclick="closeAdmin()">Close</button>`;
+    modal.classList.add('open');
+    document.getElementById('pwGo').onclick=()=>{
+      if(document.getElementById('pwIn').value===DATA.admin_password){ adminAuthed=true; openAdmin(true); }
+      else document.getElementById('pwErr').textContent='Wrong admin password.';
+    };
+    document.getElementById('pwIn').onkeydown=e=>{ if(e.key==='Enter') document.getElementById('pwGo').click(); };
+    return;
+  }
+  adminAuthed=true;
+  const rows=DATA.options.map((o,i)=>`<tr><td>${o.tab}</td><td>${o.section}</td><td><input value="${o.label.replace(/"/g,'&quot;')}" data-i="${i}" data-f="label"></td><td><input type="number" value="${o.price}" data-i="${i}" data-f="price" style="width:90px"></td><td><button class="btn danger" type="button" data-del="${i}">Delete</button></td></tr>`).join('');
+  const drows=DATA.discounts.map((d,i)=>`<tr><td>${d.label}</td><td>${d.kind}</td><td><input type="number" value="${d.value}" data-d="${i}" data-f="value" style="width:90px"></td><td>${d.kind==='fixed'?'fixed $':'%'}</td></tr>`).join('');
+  box.innerHTML=`<h3>Admin — update prices</h3>
+    <p style="font-size:13.5px;color:var(--muted)">Edit a price and press <b>Save all changes</b>. It saves to ${sbReady?'Supabase and appears to everyone instantly':'this browser only (Supabase is not connected yet — see DEPLOY.md)'}. Password: <b>${DATA.admin_password}</b> (change it below).</p>
+    <div style="max-height:300px;overflow:auto"><table><tr><th>Tab</th><th>Section</th><th>Label</th><th>Price $</th><th></th></tr>${rows}</table></div>
+    <h3 style="margin-top:14px">Discounts</h3>
+    <table><tr><th>Label</th><th>Kind</th><th>Value</th><th></th></tr>${drows}</table>
+    <h3 style="margin-top:14px">Add a new option</h3>
+    <div class="row"><select id="nTab"><option value="laptop">Laptop</option><option value="desktop">Desktop</option><option value="monitor">Monitor</option></select>
+    <input id="nSec" placeholder="Section e.g. extras"><input id="nLab" placeholder="Label e.g. 8K screen"></div>
+    <input id="nPrice" type="number" placeholder="Price $ e.g. 50">
+    <h3 style="margin-top:14px">Change admin password</h3>
+    <input type="password" id="curPw" placeholder="Current password"><input type="password" id="newPw" placeholder="New password">
+    <button class="btn" type="button" id="pwChange">Change password</button> <span id="pwMsg"></span>
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" type="button" id="saveAll">Save all changes</button>
+      <button class="btn" type="button" onclick="closeAdmin()">Close</button>
+      <button class="btn" type="button" onclick="adminAuthed=false;closeAdmin()">Log out</button>
+    </div><div id="saveMsg" style="margin-top:8px;font-weight:700"></div>`;
+  modal.classList.add('open');
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ DATA.options.splice(+b.dataset.del,1); openAdmin(true); });
+  document.getElementById('saveAll').onclick=async()=>{
+    box.querySelectorAll('input[data-i]').forEach(inp=>{
+      const i=+inp.dataset.i; if(inp.dataset.f==='label') DATA.options[i].label=inp.value; else DATA.options[i].price=Number(inp.value)||0;
+    });
+    box.querySelectorAll('input[data-d]').forEach(inp=>{ DATA.discounts[+inp.dataset.d].value=Number(inp.value)||0; });
+    const ok=await saveData();
+    document.getElementById('saveMsg').textContent= ok ? 'Saved. Everyone sees the new prices now.' : 'Save failed — see the error above.';
+    if(ok){ renderAll(); }
+  };
+  document.getElementById('pwChange').onclick=async()=>{
+    const cur=document.getElementById('curPw').value, nw=document.getElementById('newPw').value;
+    if(cur!==DATA.admin_password){ document.getElementById('pwMsg').textContent='Current password is wrong.'; return; }
+    if(!nw || nw.length<4){ document.getElementById('pwMsg').textContent='New password must be at least 4 characters.'; return; }
+    const ok=await savePassword(nw);
+    document.getElementById('pwMsg').textContent= ok ? 'Password changed. The new password works for all admins from now on.' : 'Password change failed.';
+  };
+  // add-option button (inserted below via a small extra button)
+  const addBtn=document.createElement('button'); addBtn.className='btn'; addBtn.type='button'; addBtn.textContent='Add option';
+  addBtn.onclick=()=>{
+    const t=document.getElementById('nTab').value, s=document.getElementById('nSec').value.trim(), l=document.getElementById('nLab').value.trim(), p=Number(document.getElementById('nPrice').value)||0;
+    if(!s||!l){ alert('Fill in section and label.'); return; }
+    DATA.options.push({tab:t,section:s,label:l,price:p}); openAdmin(true);
+  };
+  document.getElementById('saveAll').after(addBtn);
+}
+function closeAdmin(){ document.getElementById('adminModal').classList.remove('open'); }
+document.getElementById('adminModal').addEventListener('click',e=>{ if(e.target.id==='adminModal') closeAdmin(); });
+
+/* ---------- boot ---------- */
+(async()=>{ applyTheme(); await initSupabase(); renderAll(); })();
+</script>
+</body>
+</html>
